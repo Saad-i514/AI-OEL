@@ -1,0 +1,34 @@
+{
+  "scenario": 0,
+  "optimal_cost": 223.0,
+  "weighted_cost": 287.0,
+  "gap": 64.0,
+  "default_runtime": {
+    "n": 5,
+    "mean": 247.93026000552345,
+    "lower95": 220.25652792827768,
+    "upper95": 275.60399208276925
+  },
+  "weighted_runtime": {
+    "n": 5,
+    "mean": 12.332400001469068,
+    "lower95": 11.665352417378385,
+    "upper95": 12.999447585559752
+  },
+  "default_expanded": 3165,
+  "weighted_expanded": 207,
+  "members": [
+    [
+      "Muhammad Saad bin Mazhar",
+      "508313"
+    ],
+    [
+      "Tooba Akram",
+      "534701"
+    ],
+    [
+      "Abeeha Noor",
+      "534659"
+    ]
+  ]
+}

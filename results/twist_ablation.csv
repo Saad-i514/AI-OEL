@@ -1,0 +1,5 @@
+﻿configuration,algorithm,heuristic,status,cost,expanded,generated,runtime_ms,peak_bytes,frontier_peak,steps,iterations,Team
+Assigned rules,A*,RTT,Solved,223.0,3165,12909,257.58270001097117,1182668,1427,79,0,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+No wind,A*,RTT,Solved,216.0,3036,12402,221.2580000050366,839360,1293,80,0,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+No rush,A*,RTT,Solved,202.0,1566,6363,138.89250000647735,333832,736,71,0,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+Proposed express,A*,RTT,Solved,220.0,5734,26110,508.1973000051221,1886084,2711,73,0,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)

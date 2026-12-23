@@ -1,0 +1,61 @@
+﻿scenario,seed,slip,outcome,cost,slips,replans,last_event,Team
+1,1695369966,0,Win,16,0,1,Delivered final parcel,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+1,1695369966,0.15,Loss,13,2,3,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+2,1631458067,0,Loss,11,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+2,1631458067,0.15,Loss,12,1,2,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+3,3277037105,0,Draw,17,0,3,No route within search bounds,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+3,3277037105,0.15,Draw,17,0,3,No route within search bounds,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+4,2341013674,0,Loss,9,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+4,2341013674,0.15,Draw,7,1,2,No route within search bounds,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+5,4206934969,0,Loss,6,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+5,4206934969,0.15,Loss,6,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+6,990687811,0,Loss,9,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+6,990687811,0.15,Loss,9,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+7,4197377902,0,Loss,12,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+7,4197377902,0.15,Loss,19,1,2,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+8,2766939353,0,Loss,7,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+8,2766939353,0.15,Loss,7,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+9,954155128,0,Loss,9,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+9,954155128,0.15,Loss,11,1,2,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+10,1163764321,0,Loss,11,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+10,1163764321,0.15,Loss,8,2,3,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+11,1566949571,0,Loss,12,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+11,1566949571,0.15,Loss,6,2,3,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+12,2617902633,0,Loss,11,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+12,2617902633,0.15,Loss,11,1,2,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+13,1740990205,0,Loss,11,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+13,1740990205,0.15,Loss,13,4,5,Slipped and invalidated route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+14,723335670,0,Loss,8,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+14,723335670,0.15,Draw,9,2,4,No route within search bounds,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+15,2468680790,0,Loss,6,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+15,2468680790,0.15,Loss,6,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+16,2461191507,0,Loss,7,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+16,2461191507,0.15,Draw,2,1,2,No route within search bounds,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+17,675297716,0,Loss,12,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+17,675297716,0.15,Loss,12,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+18,762694982,0,Loss,8,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+18,762694982,0.15,Loss,16,2,3,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+19,1888873014,0,Loss,9,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+19,1888873014,0.15,Loss,9,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+20,3109362769,0,Loss,8,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+20,3109362769,0.15,Loss,8,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+21,2357462750,0,Win,12,0,1,Delivered final parcel,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+21,2357462750,0.15,Win,12,1,2,Delivered final parcel,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+22,1098999834,0,Loss,10,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+22,1098999834,0.15,Loss,10,1,2,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+23,374706737,0,Win,18,0,1,Delivered final parcel,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+23,374706737,0.15,Draw,9,2,4,No route within search bounds,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+24,1276816095,0,Loss,9,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+24,1276816095,0.15,Loss,12,2,3,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+25,46536599,0,Loss,12,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+25,46536599,0.15,Loss,14,2,2,Slipped and invalidated route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+26,3989959782,0,Loss,9,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+26,3989959782,0.15,Loss,13,1,2,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+27,1871791873,0,Win,20,0,1,Delivered final parcel,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+27,1871791873,0.15,Loss,18,3,3,Slipped and invalidated route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+28,2695044184,0,Loss,10,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+28,2695044184,0.15,Loss,10,2,3,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+29,3645475941,0,Loss,7,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+29,3645475941,0.15,Draw,3,1,2,No route within search bounds,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+30,1094054441,0,Loss,8,0,1,Followed route,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+30,1094054441,0.15,Draw,5,4,5,No route within search bounds,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313

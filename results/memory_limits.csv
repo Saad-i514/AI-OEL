@@ -1,0 +1,11 @@
+﻿memory_limit_mib,algorithm,heuristic,status,cost,expanded,generated,runtime_ms,peak_bytes,frontier_peak,steps,iterations,Team
+0.03125,IDS,RTT,Expansion limit,,20000,76964,1285.2155000000494,6224,10,,10,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+0.03125,A*,RTT,Memory limit,,86,359,5.464200003189035,40328,155,,0,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+0.125,IDS,RTT,Expansion limit,,20000,76964,1309.3081999977585,6224,10,,10,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+0.125,A*,RTT,Memory limit,,504,2114,36.00900000310503,140120,316,,0,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+0.5,IDS,RTT,Expansion limit,,20000,76964,1241.1299999948824,6224,10,,10,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+0.5,A*,RTT,Memory limit,,2198,8918,149.08110001124442,639160,981,,0,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+2.0,IDS,RTT,Expansion limit,,20000,76964,1191.3076000055298,6224,10,,10,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+2.0,A*,RTT,Solved,223.0,3165,12909,226.22509999200702,878676,1427,79,0,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+8.0,IDS,RTT,Expansion limit,,20000,76964,1194.203999999445,6224,10,,10,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+8.0,A*,RTT,Solved,223.0,3165,12909,225.21609999239445,878676,1427,79,0,Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)

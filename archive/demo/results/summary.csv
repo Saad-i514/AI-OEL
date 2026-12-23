@@ -1,0 +1,27 @@
+﻿configuration,metric,mean,lower95,upper95,Team
+Default,cost,18.166666666666668,16.682627268327206,19.65070606500613,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Default,expanded,46.06666666666667,33.75250310629559,58.38083022703775,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Default,peak,29.633333333333333,25.19014957342316,34.0765170932435,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Default,ms,0.6699100000939021,0.509347590743031,0.8304724094447732,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Default,gap,0,0.0,0.0,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Nearest,cost,18.166666666666668,16.682627268327206,19.65070606500613,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Nearest,expanded,213.36666666666667,174.2153273731501,252.51800596018325,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Nearest,peak,69.2,62.56336719239429,75.83663280760571,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Nearest,ms,2.613780000441087,2.197566040176152,3.029993960706022,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Nearest,gap,0,0.0,0.0,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Farthest,cost,18.166666666666668,16.682627268327206,19.65070606500613,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Farthest,expanded,118.6,92.46770575832781,144.73229424167218,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Farthest,peak,56.333333333333336,48.600821364962634,64.06584530170404,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Farthest,ms,1.5336333337472752,1.2349386629027954,1.832328004591755,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Farthest,gap,0,0.0,0.0,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Weighted,cost,20.366666666666667,18.55742486694869,22.175908466384644,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Weighted,expanded,17.433333333333334,15.980060220521617,18.88660644614505,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Weighted,peak,20.2,18.721423109645745,21.678576890354254,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Weighted,ms,0.29868666679249145,0.27522294450020895,0.32215038908477395,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+Weighted,gap,2.2,1.1241247241453116,3.2758752758546885,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+slip=0,Win,0.13333333333333333,0.05309569424218104,0.2968168394441695,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+slip=0,Draw,0.03333333333333333,0.0059084379948573795,0.16670751396958874,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+slip=0,Loss,0.8333333333333334,0.6643529481431982,0.9266356575964831,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+slip=0.15,Win,0.03333333333333333,0.0059084379948573795,0.16670751396958874,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+slip=0.15,Draw,0.23333333333333334,0.11792239210501232,0.40928672330324267,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313
+slip=0.15,Loss,0.7333333333333333,0.5555169795568831,0.8581750444608938,Tooba Akram · 534701  |  Abeeha Noor · 534659  |  Muhammad Saad bin Mazhar · 508313

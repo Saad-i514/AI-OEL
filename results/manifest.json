@@ -1,0 +1,187 @@
+{
+  "instance_id": "6716c2c3",
+  "members": [
+    [
+      "Muhammad Saad bin Mazhar",
+      "508313"
+    ],
+    [
+      "Tooba Akram",
+      "534701"
+    ],
+    [
+      "Abeeha Noor",
+      "534659"
+    ]
+  ],
+  "random_scenarios": 20,
+  "scenarios": [
+    {
+      "scenario": 0,
+      "seed": 7428338778903307168,
+      "file": "results\\scenarios\\scenario_00.json"
+    },
+    {
+      "scenario": 1,
+      "seed": 3735982671,
+      "file": "results\\scenarios\\scenario_01.json"
+    },
+    {
+      "scenario": 2,
+      "seed": 674613013,
+      "file": "results\\scenarios\\scenario_02.json"
+    },
+    {
+      "scenario": 3,
+      "seed": 3784574193,
+      "file": "results\\scenarios\\scenario_03.json"
+    },
+    {
+      "scenario": 4,
+      "seed": 211775966,
+      "file": "results\\scenarios\\scenario_04.json"
+    },
+    {
+      "scenario": 5,
+      "seed": 1263364402,
+      "file": "results\\scenarios\\scenario_05.json"
+    },
+    {
+      "scenario": 6,
+      "seed": 1298132146,
+      "file": "results\\scenarios\\scenario_06.json"
+    },
+    {
+      "scenario": 7,
+      "seed": 2119409689,
+      "file": "results\\scenarios\\scenario_07.json"
+    },
+    {
+      "scenario": 8,
+      "seed": 3160456702,
+      "file": "results\\scenarios\\scenario_08.json"
+    },
+    {
+      "scenario": 9,
+      "seed": 2303778691,
+      "file": "results\\scenarios\\scenario_09.json"
+    },
+    {
+      "scenario": 10,
+      "seed": 1979428176,
+      "file": "results\\scenarios\\scenario_10.json"
+    },
+    {
+      "scenario": 11,
+      "seed": 2154197947,
+      "file": "results\\scenarios\\scenario_11.json"
+    },
+    {
+      "scenario": 12,
+      "seed": 2588668127,
+      "file": "results\\scenarios\\scenario_12.json"
+    },
+    {
+      "scenario": 13,
+      "seed": 2226370066,
+      "file": "results\\scenarios\\scenario_13.json"
+    },
+    {
+      "scenario": 14,
+      "seed": 1593059323,
+      "file": "results\\scenarios\\scenario_14.json"
+    },
+    {
+      "scenario": 15,
+      "seed": 3544541918,
+      "file": "results\\scenarios\\scenario_15.json"
+    },
+    {
+      "scenario": 16,
+      "seed": 3659497508,
+      "file": "results\\scenarios\\scenario_16.json"
+    },
+    {
+      "scenario": 17,
+      "seed": 1425275699,
+      "file": "results\\scenarios\\scenario_17.json"
+    },
+    {
+      "scenario": 18,
+      "seed": 3640068739,
+      "file": "results\\scenarios\\scenario_18.json"
+    },
+    {
+      "scenario": 19,
+      "seed": 450517325,
+      "file": "results\\scenarios\\scenario_19.json"
+    },
+    {
+      "scenario": 20,
+      "seed": 3168489638,
+      "file": "results\\scenarios\\scenario_20.json"
+    }
+  ],
+  "budget": {
+    "depth_limit": 160,
+    "max_expansions": 100000,
+    "memory_mb": 64.0,
+    "time_limit": 15.0
+  },
+  "rules": {
+    "wind": true,
+    "rush": true,
+    "express": false,
+    "period": 6,
+    "rush_phases": [
+      2,
+      3
+    ],
+    "rush_multiplier": 2.0,
+    "wind_vectors": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "start_phase": 0
+  },
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "streamlit": "1.67.0",
+    "plotly": "7.1.0"
+  },
+  "cost_map_speedup": 18.910426932106994,
+  "experiment_seconds": 851.193681100005,
+  "source_sha256": {
+    "engine.py": "9651d4ef5278e532f5cac157af3556eac6d2fddd3f06cf6c64375c403e8f2b4c",
+    "run_all.py": "1c979b8951d344a544ef4638710806cd739e7c32604a2ae6bd6b63a297a5d7b2",
+    "oel_instance.py": "9d7be454581f53712e397f4d517d86d75cecf9b2f51f99af0bc507a7cc2e0784"
+  },
+  "note": "Timing includes tracemalloc overhead. Setup is separately measured. Cost intervals condition on successful runs; resource intervals include all attempts. Random worlds share official obstacle topology and are not independent city samples."
+}
