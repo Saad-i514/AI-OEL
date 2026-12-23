@@ -2,6 +2,7 @@
 import html
 
 import streamlit.components.v1 as components
+from engine import STAMP
 
 
 def show_action_graph(route, actions, height=None):
@@ -67,6 +68,7 @@ def show_action_graph(route, actions, height=None):
 <style>
 *{{box-sizing:border-box}}body{{margin:0;padding:12px;background:#f3f6fb;font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",sans-serif;color:#1c304d}}
 .card{{background:#fff;border:1px solid #dce5f0;border-radius:16px;padding:16px;box-shadow:0 8px 24px #19314e0d}}
+.team-credit{{margin:0 0 12px;color:#354b64;font-size:11px;line-height:1.4}}
 .head{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}}
 h3{{font-size:18px;margin:0 0 4px;font-weight:750}}.sub{{font-size:13px;color:#526780}}
 .badge{{padding:8px 11px;border-radius:999px;background:#e8efff;color:#204eb1;font-size:12px;font-weight:800;white-space:nowrap}}
@@ -76,5 +78,6 @@ svg{{display:block;width:100%;min-width:900px;height:auto}}.edges path{{fill:non
 @media(max-width:600px){{.card{{padding:11px}}.sub{{font-size:12px}}.badge{{font-size:10px}}svg{{min-width:900px}}}}
 </style></head><body><div class="card"><div class="head"><div><h3>Algorithm movement graph</h3>
 <div class="sub">Every node is a route state; arrows show the planner’s move order and grid coordinates.</div></div>
-<div class="badge">{count - 1} MOVES · {count} STATES</div></div><div class="viewport">{svg}</div></div></body></html>'''
+<div class="badge">{count - 1} MOVES · {count} STATES</div></div>
+<p class="team-credit">{html.escape(STAMP)}</p><div class="viewport">{svg}</div></div></body></html>'''
     components.html(page, height=height, scrolling=True)

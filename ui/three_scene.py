@@ -1,7 +1,9 @@
 """Interactive, procedural Three.js city and courier scene for the planner tab."""
 import json
+from html import escape
 
 import streamlit.components.v1 as components
+from engine import STAMP
 
 
 def show_delivery_scene(world, route, height=690, opponent_route=None, game_result=None, autoplay=False):
@@ -57,7 +59,9 @@ display:grid;place-items:center;color:#356df3;font-weight:800}.title{font-size:1
 #legend{left:16px;top:288px;padding:12px 14px;border-radius:12px;display:grid;gap:8px;min-width:168px}
 .legend-title{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8190a3;font-weight:750;margin-bottom:2px}
 .legend-item{display:flex;align-items:center;gap:8px;color:#53647a;font-size:12px}.swatch{width:12px;height:12px;border-radius:3px;flex:none}
-#controls{left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px}
+#controls{left:16px;right:16px;bottom:53px;display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px}
+#team-credit{left:16px;right:16px;bottom:14px;padding:6px 10px;border-radius:9px;
+color:#354b64;font-size:11px;line-height:16px;text-align:center}
 button{border:0;border-radius:9px;padding:9px 12px;background:#356df3;color:#fff;font-size:11px;font-weight:750;cursor:pointer}
 button{transition:transform .16s ease,box-shadow .16s ease,background .16s ease;box-shadow:0 3px 8px rgba(28,55,92,.14)}
 button:hover{background:#285bd4;transform:translateY(-2px) scale(1.035);box-shadow:0 7px 16px rgba(39,83,170,.28)}
@@ -81,15 +85,17 @@ button:active{transform:scale(.97)}button.secondary{background:#edf2f8;color:#45
 #settings-panel.open{display:grid}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#53647a;font-size:11px;font-weight:600}
 .setting-row input[type=checkbox]{accent-color:#356df3;width:15px;height:15px}.setting-size{display:grid;gap:5px;color:#53647a;font-size:10px;font-weight:700}
 .setting-size input{width:100%;accent-color:#356df3}.setting-size span{color:#8290a2;font-weight:500}
-#hint{position:absolute;right:17px;bottom:70px;color:#fff;background:rgba(24,40,62,.62);padding:7px 10px;border-radius:8px;font-size:9px;pointer-events:none}
+#hint{position:absolute;right:17px;bottom:109px;color:#fff;background:rgba(24,40,62,.62);padding:7px 10px;border-radius:8px;font-size:9px;pointer-events:none}
 #error{display:none;position:absolute;inset:0;z-index:4;background:#f6f8fb;align-items:center;justify-content:center;text-align:center;padding:28px;color:#53647a}
 @media(max-width:520px){#controls{flex-wrap:wrap;gap:6px;padding:8px}#controls button{padding:8px 9px;font-size:9px}
+#controls{bottom:81px}#team-credit{font-size:10px}#hint{display:none}
 #progress-wrap{order:4;flex-basis:42%}#step{order:5;font-size:9px;min-width:60px}#speed-label{margin-left:auto}
 #speed{width:56px}#position{right:10px;top:86px;min-width:120px;padding:9px 10px}#minimap{left:10px;top:86px;width:132px;padding:7px}#legend{left:10px;top:232px;min-width:148px;padding:10px 11px}
 #settings-panel{top:65px;right:10px;width:205px;padding:11px}.legend-item{font-size:11px}.legend-title{font-size:9px}
 #top{left:10px;right:10px;top:10px;padding:9px 10px}.subtitle{font-size:9px}.live{font-size:9px;padding:6px 8px}}
 </style></head><body>
 <div id="stage"></div>
+<footer id="team-credit" class="glass">__TEAM_CREDIT__</footer>
 <div id="error"><div><strong>3D scene could not start</strong><p id="error-text">Check that WebGL is enabled and the Three.js CDN is reachable.</p></div></div>
 <div id="top" class="glass"><div class="brand"><div class="brand-icon">3D</div><div><div class="title">Live route simulation</div><div class="subtitle">Terrain-aware delivery · algorithm-generated path</div></div></div><div style="display:flex;align-items:center;gap:8px"><button id="settings-toggle" aria-expanded="false">⚙ Display</button><div class="live"><span class="pulse"></span><span id="run-state">READY</span></div></div></div>
 <div id="settings-panel" class="glass" aria-label="Scene display settings">
@@ -384,5 +390,5 @@ renderer.setAnimationLoop(()=>{const now=performance.now(),dt=last===null?0:Math
 <script>
 window.addEventListener('error',event=>{const box=document.querySelector('#error');if(box){box.style.display='flex';document.querySelector('#error-text').textContent=(event.message||'WebGL or Three.js failed to load.')+(event.lineno?' · scene line '+event.lineno:'')+(event.error&&event.error.stack?' · '+event.error.stack.split('\\n').slice(1,3).join(' '):'')}});
 </script>
-</body></html>'''.replace("__DATA__", data)
+</body></html>'''.replace("__TEAM_CREDIT__", escape(STAMP)).replace("__DATA__", data)
     components.html(html, height=height, scrolling=False)

@@ -1,5 +1,8 @@
 """SVG route graph for showing a planned delivery path as connected grid nodes."""
+from html import escape
+
 import streamlit.components.v1 as components
+from engine import STAMP
 
 
 def show_route_graph(world, route, height=800):
@@ -72,6 +75,7 @@ def show_route_graph(world, route, height=800):
 .head{{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 12px}}
 h3{{font-size:16px;margin:0 0 4px}}.sub{{font-size:11px;color:#74849a}}
 .badge{{background:#eaf1ff;color:#315fc2;border-radius:99px;padding:7px 10px;font-size:10px;font-weight:750;white-space:nowrap}}
+.team-credit{{margin:0 0 12px;color:#354b64;font-size:11px;line-height:1.4}}
 .map{{width:100%;max-height:660px;overflow:auto;display:flex;justify-content:center;background:#f7f2e7;border-radius:11px;padding:8px}}
 svg{{display:block;width:min(100%,650px);height:auto;min-width:0}}
 .legend{{display:flex;flex-wrap:wrap;gap:16px;margin-top:13px;color:#60718a;font-size:11px}}.legend span{{display:inline-flex;align-items:center;gap:7px}}
@@ -79,5 +83,5 @@ svg{{display:block;width:min(100%,650px);height:auto;min-width:0}}
 .stop{{border-radius:50%;background:#f4bf53;color:#263449}}.station{{background:#35cabc;transform:rotate(45deg);border:2px solid #fff}}.depot{{background:#ef6257;border-radius:3px}}
 @media(max-width:520px){{.card{{padding:10px}}.badge{{display:none}}.legend{{gap:10px;font-size:10px}}svg{{min-width:0;width:100%}}}}
 </style></head><body><div class="card"><div class="head"><div><h3>Route graph</h3><div class="sub">Each node is a visited grid cell; arrows show movement order.</div></div><div class="badge">{len(route) - 1} MOVES · {len(route)} NODES</div></div>
-<div class="map">{svg}</div>{legend}</div></body></html>'''
+<p class="team-credit">{escape(STAMP)}</p><div class="map">{svg}</div>{legend}</div></body></html>'''
     components.html(graph_html, height=height, scrolling=False)
