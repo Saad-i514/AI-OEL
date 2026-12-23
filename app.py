@@ -3,6 +3,9 @@ from dataclasses import asdict
 import csv
 from io import StringIO
 import os
+import html
+import secrets
+from types import SimpleNamespace
 import json
 import numpy as np
 import plotly.graph_objects as go
@@ -12,24 +15,92 @@ from engine import ALGORITHMS, HEURISTICS, ROOT, STAMP, TERRAINS, City, load_off
 from rival import play_game
 from oel_dispatcher import propose_route, run_proposal
 
-st.set_page_config(page_title='Autonomous Delivery Agent', page_icon='📦', layout='wide')
+from ui.three_scene import show_delivery_scene
+from ui.route_graph import show_route_graph
+from ui.action_graph import show_action_graph
+
+
+
+st.set_page_config(page_title="Autonomous Delivery Agent", layout="wide", initial_sidebar_state="collapsed")
+
 st.markdown("""
 <style>
-.stApp {background:#f3f6f4;color:#172b29}
-.block-container {padding-top:2.1rem;max-width:1500px}
-[data-testid="stTabs"] [role="tablist"] {gap:8px;flex-wrap:wrap}
-[data-testid="stTabs"] [role="tab"] {
-    background:#e4ebe7;color:#304a44;border:1px solid #cedbd5;
-    border-radius:9px;padding:8px 14px;font-weight:700
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root { --ink:#172b29; --muted:#596d69; --line:#dce6e2; --panel:#fff; --canvas:#f3f6f4;
+        --sidebar:#e8efeb; --accent:#14786f; --accent-dark:#0e625a; }
+html,body,[class*="css"] { font-family:'DM Sans',sans-serif;color:var(--ink); }
+.stApp { background:var(--canvas);color:var(--ink); }
+[data-testid="stHeader"] { background:rgba(243,246,244,.96); }
+[data-testid="stToolbar"] { right:1rem; }
+[data-testid="stAppViewContainer"] > .main .block-container { max-width:1500px;padding:2.1rem 3rem 3.5rem; }
+.stApp [data-testid="stSidebar"],.stApp [data-testid="stSidebarCollapsedControl"],
+.stApp button[data-testid="collapsedControl"] { display:none!important; }
+.brand-lockup { display:flex;align-items:center;gap:12px;padding:8px 2px 22px; }
+.brand-mark { width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;
+  background:#14786f;font:800 17px Manrope,sans-serif; }
+.brand-name { color:#18332e;font:750 15px Manrope,sans-serif;letter-spacing:-.2px; }
+.brand-sub { color:#60766f;font-size:11px;margin-top:4px;letter-spacing:.09em;text-transform:uppercase; }
+.eyebrow { color:#14786f;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase; }
+.hero-title { color:#172b29;font:800 clamp(28px,3vw,38px) Manrope,sans-serif;letter-spacing:-1.15px;margin:5px 0 5px; }
+.hero-subtitle { color:#596d69;font-size:15px;line-height:1.5; }
+.status-pill { display:inline-flex;align-items:center;gap:8px;border:1px solid #b6d8cc;background:#e5f2ec;
+  color:#176a59;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap; }
+.status-dot { width:8px;height:8px;border-radius:50%;background:#1e9a70; }
+[data-testid="stMetric"] { background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 2px 7px #1c39300a; }
+[data-testid="stMetricLabel"] { color:#526962;font-size:12px;font-weight:700; }
+[data-testid="stMetricValue"] { color:#18332e;font:750 27px Manrope,sans-serif; }
+[data-testid="stMetricDelta"] { font-size:11px; }
+[data-testid="stTabs"] [role="tablist"] { gap:8px;border:0!important;padding:0 0 10px;align-items:center; }
+[data-testid="stTabs"] [data-testid="stTab"] { color:#304a44!important;background:#e4ebe7!important;border:1px solid #cedbd5!important;
+  border-radius:9px!important;font-size:15px!important;font-weight:700!important;padding:12px 18px!important;min-height:46px;opacity:1!important; }
+[data-testid="stTabs"] [data-testid="stTab"] * { color:inherit!important;opacity:1!important; }
+[data-testid="stTabs"] [data-testid="stTab"]:hover { color:#0e625a!important;background:#d6e5de!important;border-color:#b6cec3!important; }
+[data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"] { color:#fff!important;border-color:#14786f!important;background:#14786f!important; }
+[data-testid="stTabs"] [data-testid="stTab"] .react-aria-SelectionIndicator { display:none!important; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-color:var(--line)!important;border-radius:12px!important;background:#fff; }
+[data-testid="stButton"] button { border-radius:8px;font-weight:700;min-height:43px;transition:background .16s ease,border-color .16s ease; }
+[data-testid="stButton"] button:not([kind="primary"]) { color:#24433c!important;background:#e4ebe7!important;border:1px solid #c9d8d0!important; }
+[data-testid="stButton"] button:not([kind="primary"]):hover { color:#0e625a!important;background:#d6e5de!important;border-color:#b6cec3!important; }
+[data-testid="stButton"] button[kind="primary"] { color:#fff!important;background:var(--accent)!important;border-color:var(--accent)!important;box-shadow:none; }
+[data-testid="stButton"] button[kind="primary"] * { color:#fff!important; }
+[data-testid="stButton"] button[kind="primary"]:hover { background:var(--accent-dark)!important;border-color:var(--accent-dark)!important; }
+div[data-testid="stRadio"] [role="radiogroup"] { display:flex;flex-direction:row!important;gap:8px; }
+div[data-testid="stRadio"] [role="radiogroup"] label { min-height:46px;padding:10px 17px!important;border:1px solid #d3dfd9;border-radius:9px;background:#fff;color:#304c46!important;
+  font-size:15px!important;font-weight:700!important;opacity:1!important; }
+div[data-testid="stRadio"] [role="radiogroup"] label * { color:inherit!important;opacity:1!important; }
+div[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) { background:#14786f!important;border-color:#14786f!important;color:#fff!important; }
+div[data-testid="stSelectbox"] label,div[data-testid="stSlider"] label,div[data-testid="stMultiSelect"] label,
+div[data-testid="stNumberInput"] label,div[data-testid="stTextArea"] label { color:#405a54;font-size:13px;font-weight:700; }
+div[data-testid="stSelectbox"] [data-baseweb="select"],div[data-testid="stMultiSelect"] [data-baseweb="select"] { background:#fff!important;color:#172b29!important;border-radius:8px; }
+div[data-testid="stSelectbox"] [data-baseweb="select"] > div,div[data-testid="stMultiSelect"] [data-baseweb="select"] > div,
+div[data-testid="stSelectbox"] [role="combobox"],div[data-testid="stMultiSelect"] [role="combobox"] { border-radius:8px;background:#fff!important;color:#172b29!important; }
+div[data-testid="stSelectbox"] [data-baseweb="select"] *,div[data-testid="stMultiSelect"] [data-baseweb="select"] * { color:#172b29!important; }
+[data-testid="stSelectbox"] input,[data-testid="stMultiSelect"] input { color:#172b29!important;background:transparent!important; }
+[data-testid="stNumberInputContainer"] { background:#fff!important;border:1px solid #cbd9d2!important;border-radius:8px!important;overflow:hidden; }
+[data-testid="stNumberInputContainer"] input { background:#fff!important;color:#172b29!important;caret-color:#14786f; }
+[data-testid="stNumberInputContainer"] button { color:#37564f!important;background:#f3f7f4!important;border:0!important; }
+[data-testid="stNumberInputContainer"] button:hover { color:#0e625a!important;background:#e5efea!important; }
+[data-testid="stTextAreaRootElement"] { background:#fff!important;border:1px solid #cbd9d2!important;border-radius:9px!important;overflow:hidden; }
+[data-testid="stTextAreaRootElement"]:focus-within { border-color:#14786f!important;box-shadow:0 0 0 1px #14786f!important; }
+[data-testid="stTextAreaRootElement"] textarea { background:#fff!important;color:#172b29!important;caret-color:#14786f!important; }
+[data-testid="stTextAreaRootElement"] textarea::placeholder,[data-testid="stNumberInputContainer"] input::placeholder { color:#778982!important; }
+[data-testid="stSlider"] [role="group"] > div > div[data-rac][style*="position: absolute"] { background:#14786f!important; }
+[data-testid="stCaptionContainer"] { color:#536a64;font-size:14px;line-height:1.5; }
+.team-credit { margin-top:14px;padding:15px 17px;border:1px solid #d5e1db;border-radius:10px;background:#e9efeb;
+  color:#304c46;font-size:15px;font-weight:600;line-height:1.75; }
+.team-credit strong { color:#173a33;font-weight:800; }
+div[data-testid="stAlert"] { border-radius:9px; }
+@media(max-width:900px) {
+ [data-testid="stAppViewContainer"] > .main .block-container { padding:1.2rem 1rem 2rem; }
+ .hero-title { font-size:27px; }
+ [data-testid="stTabs"] [role="tablist"] { gap:6px;flex-wrap:wrap; }
+ [data-testid="stTabs"] [data-testid="stTab"] { padding:10px 11px!important;font-size:14px!important; }
 }
-[data-testid="stTabs"] [role="tab"][aria-selected="true"] {
-    background:#14786f;color:white;border-color:#14786f
-}
-[data-testid="stTabs"] [role="tab"] * {color:inherit}
 </style>
 """, unsafe_allow_html=True)
-st.title('Autonomous Delivery Agent')
-st.caption(STAMP)
+
+
+
 
 @st.cache_resource(show_spinner=False)
 def get_city(payload):
@@ -65,12 +136,38 @@ def import_document():
 if 'document' not in st.session_state:
     set_document(load_official().to_dict())
 
-planner_tab, rival_tab, dispatcher_tab = st.tabs([
-    'Route planner', 'Play against the rival', 'LLM dispatcher',
-])
 
-with planner_tab.container():
-    st.caption('Edit the city or choose search settings, then plan and replay a route.')
+
+official = json.loads((ROOT / 'instance' / 'instance.json').read_text(encoding='utf-8-sig'))
+official_city = load_official()
+slip_default = official['slip_probability']
+
+
+header_left, header_right = st.columns([5, 1.4], vertical_alignment="center")
+with header_left:
+    st.markdown('<div class="eyebrow">Fleet intelligence · CS-370 OEL</div>'
+                '<div class="hero-title">Autonomous Delivery Operations</div>'
+                '<div class="hero-subtitle">Plan terrain-aware routes, monitor live movement, and evaluate decisions against a competing agent.</div>',
+                unsafe_allow_html=True)
+with header_right:
+    st.markdown('<div class="status-pill"><span class="status-dot"></span>SIMULATION READY</div>',
+                unsafe_allow_html=True)
+
+st.markdown(f'<div class="team-credit"><strong>Project team</strong><br>{html.escape(STAMP)}</div>', unsafe_allow_html=True)
+st.write("")
+overview = st.columns(4)
+overview[0].metric("Map coverage", f"{official_city.width} × {official_city.width}", "grid cells")
+overview[1].metric("Delivery stops", len(official_city.stops), "available parcels")
+overview[2].metric("Terrain types", len(TERRAINS), "entry costs")
+overview[3].metric("Route uncertainty", f"{slip_default:.0%}", "movement slip")
+st.caption(f"Instance {official['instance_id']}  ·  Rival policy: {official['adversary']}  ·  Active twists: {', '.join(official['twists'])}")
+st.write("")
+
+tab_plan, tab_game, tab_dispatcher = st.tabs(["Route planner", "Play against the rival", "LLM dispatcher"])
+
+
+
+with tab_plan.expander("City and search settings"):
     st.file_uploader('Import city JSON', type='json', key='lesson')
     st.button('Load city', on_click=import_document, disabled=st.session_state.get('lesson') is None)
     st.button('Restore official city', on_click=lambda: set_document(load_official().to_dict()))
@@ -94,12 +191,11 @@ with planner_tab.container():
         st.text_area('Wind vectors by phase', key='wind_editor', height=90)
         st.text_input('Rush phases', key='rush_editor')
     with st.expander('Search controls'):
-        algorithm = st.selectbox('Algorithm', ALGORITHMS, index=5, key='algorithm')
-        heuristic = st.selectbox('Heuristic', HEURISTICS, key='heuristic')
         depth = st.number_input('Depth limit (DLS and IDS)', 0, 1000, 160, key='depth')
         limit = st.number_input('Expansion limit', 1, 1000000, 100000, key='limit')
         memory = st.number_input('Search memory limit (MiB)', .01, 512.0, 64.0, key='memory')
         seconds = st.number_input('Search time limit (seconds)', .1, 120.0, 15.0, key='seconds')
+
 
 try:
     data = dict(st.session_state.document)
@@ -122,8 +218,6 @@ except (ValueError, TypeError, KeyError, IndexError) as error:
 
 
 budget = dict(depth_limit=depth, max_expansions=limit, memory_mb=memory, time_limit=seconds)
-signature = json.dumps([payload, algorithm, heuristic, budget], sort_keys=True)
-
 
 
 def scene(records, frame, mode, map_city, *, key, rival=None):
@@ -182,51 +276,108 @@ def scene(records, frame, mode, map_city, *, key, rival=None):
     st.plotly_chart(fig, width='stretch', key=key)
 
 
-with planner_tab:
-    st.caption(f'Instance {city.instance_id} · {city.height} × {city.width} · '
-               f'{len(city.stops)} stops · {city.rules.period} phases')
-    st.download_button('Download city JSON', json.dumps(city.to_dict(), indent=2),
-                       'parcel-city.json', 'application/json')
-    view, model, compare, report = st.tabs([
-        'Route explorer', 'Model and rules', 'Compare searches', 'Report and experiments',
-    ])
 
-with view:
-    st.subheader('Plan all deliveries')
-    if st.button('Plan route', type='primary', width='stretch'):
-        with st.spinner('Searching the city...'):
-            result = search(city, algorithm, heuristic, **budget)
-        st.session_state.run = (signature, result, replay(city,result))
-    run = st.session_state.get('run')
-    records = []
-    frame = 0
-    if run and run[0] == signature:
-        _, result, records = run
-        cols = st.columns(5)
-        for col,(label,value) in zip(cols,[('Status',result['status']),('Cost',result['cost']),
-            ('Expanded',result['expanded']),('Time (ms)',round(result['runtime_ms'],2)),
-            ('Peak search MiB',round(result['peak_bytes']/1024**2,3))]):
-            col.metric(label,'—' if value is None else value)
-        if records:
-            frame = st.slider('Replay action',0,len(records)-1,0) if len(records)>1 else 0
-            item = records[frame]
-            state = item['state']
-            st.info(f"{item['action']} · phase {state[2]} · {state[1].bit_count()}/{len(city.stops)} delivered · "
-                    f"express permits {state[3]} · cost so far {item['cost']:g}")
-            output = StringIO()
-            writer = csv.DictWriter(output,fieldnames=['action_number','row','column','phase','delivered_mask',
-                                                       'express_remaining','cost_so_far','action','Team'])
-            writer.writeheader()
-            for item in records:
-                cell,mask,phase,permit=item['state']
-                r,c=city.point(cell)
-                writer.writerow(dict(action_number=item['step'],row=r,column=c,phase=phase,
-                    delivered_mask=mask,express_remaining=permit,cost_so_far=item['cost'],action=item['action'],Team=STAMP))
-            st.download_button('Download route CSV',output.getvalue(),'route.csv','text/csv')
+
+def display_world(model):
+    """Expose the original visualizers' inputs from the current OEL city."""
+    return SimpleNamespace(grid=model.grid, n=model.width, start=model.start,
+                           stops=model.stops, stations=(),
+                           inst={'terrain_cost': dict(zip(TERRAINS, model.costs))})
+
+
+def physical_route(model, records):
+    return [model.point(cell) for record in records for cell in record['cells']]
+
+
+def delivery_scene(model, records, *, key, autoplay=False):
+    if model.height == model.width:
+        show_delivery_scene(display_world(city), physical_route(model, records),
+                            height=740, autoplay=autoplay)
+    else:
+        scene(records, 0, '3D', model, key=key)
+
+
+choices = {
+    'A* (own heuristic)': ('A*', 'RTT'),
+    'A* (Manhattan farthest)': ('A*', 'Farthest'),
+    'A* (Manhattan nearest)': ('A*', 'Nearest'),
+    'Weighted A* (inadmissible)': ('A*', 'Weighted'),
+    'UCS': ('UCS', 'RTT'),
+    'BFS': ('BFS', 'RTT'),
+    'Greedy best-first': ('Greedy', 'RTT'),
+    'A* (NoTree ablation)': ('A*', 'NoTree'),
+    'Depth-limited search': ('DLS', 'RTT'),
+    'Iterative deepening': ('IDS', 'RTT'),
+}
+
+with tab_plan:
+    with st.container(border=True):
+        st.markdown('#### Route configuration')
+        st.caption('Choose a search strategy, delivery stops, and the courier’s departure phase.')
+        c1, c2, c3 = st.columns([1.2, 1.6, 1])
+        selected = c1.selectbox('Algorithm', list(choices))
+        algorithm, heuristic = choices[selected]
+        stop_ids = list(range(1, len(city.stops) + 1))
+        stops = c2.multiselect('Parcels to deliver', stop_ids, default=stop_ids)
+        phase = c3.number_input('Departure phase', 0, city.rules.period-1, city.rules.start_phase)
+        info, button = st.columns([2, 1])
+        if heuristic == 'Weighted':
+            info.caption('Weighted A* uses the benchmark weight of 4.')
+        plan = button.button('Plan route', type='primary', width='stretch')
+    config = dict(stops=stops, algorithm=algorithm, heuristic=heuristic, phase=phase)
+    signature = json.dumps([payload, config, budget], sort_keys=True)
+    if plan or 'restored_plan' not in st.session_state:
+        if stops:
+            with st.spinner('Planning the delivery route…'):
+                route_city, result = run_proposal(city, config, budget)
+            st.session_state.restored_plan = (signature, route_city, result)
         else:
-            st.warning('No complete route was returned within the selected bounds. Increase a budget or choose another search.')
-    mode = st.radio('Map view',['3D','2D'],horizontal=True)
-    scene(records, frame, mode, city, key="planner_map")
+            st.warning('Select at least one parcel.')
+    saved = st.session_state.get('restored_plan')
+    if not saved or saved[0] != signature:
+        st.info('Select **Plan route** to calculate the route for these settings.')
+    else:
+        _, route_city, result = saved
+        records = replay(route_city, result)
+        if records:
+            path = physical_route(route_city, records)
+            actions = [record['action'] for record in records[1:]]
+            st.markdown('#### Live route view')
+            visualization = st.radio('Route visualization', ['3D world', 'Route graph'],
+                                     horizontal=True, label_visibility='collapsed')
+            if visualization == 'Route graph' and route_city.height == route_city.width:
+                st.subheader('Directed route graph')
+                st.caption('Nodes mark visited grid cells and arrows show movement order.')
+                show_route_graph(display_world(city), path, height=800)
+            else:
+                st.subheader('Live 3D delivery world')
+                st.caption('Drag to orbit, scroll to zoom, or start the route to follow the courier.')
+                if visualization == 'Route graph':
+                    scene(records, 0, '2D', route_city, key='rectangular_route_graph')
+                else:
+                    delivery_scene(route_city, records, key='rectangular_route')
+            show_action_graph([route_city.point(record['state'][0]) for record in records], actions)
+            metrics = st.columns(5)
+            for col, label, value in zip(
+                metrics, ('Route cost', 'Moves', 'Search time', 'Nodes expanded', 'Peak frontier'),
+                (result['cost'], len(actions), f"{result['runtime_ms']:.1f} ms",
+                 result['expanded'], result['frontier_peak']),
+            ):
+                col.metric(label, value)
+            with st.expander('View generated action sequence (text)'):
+                st.code('  →  '.join(actions) or '(already at destination)', language=None)
+            output = StringIO()
+            writer = csv.writer(output)
+            writer.writerow(['Action', 'Row', 'Column', 'Phase', 'Cost so far', 'Team'])
+            for record in records:
+                row, col = route_city.point(record['state'][0])
+                writer.writerow([record['action'], row, col, record['state'][2], record['cost'], STAMP])
+            st.download_button('Download route CSV', output.getvalue(), 'route.csv', 'text/csv')
+        else:
+            st.warning(f"Search ended with status: {result['status']}. Check the limits or select fewer parcels.")
+    model = st.expander('Model and rules')
+    compare = st.expander('Compare searches')
+    report = st.expander('Report and experiments')
 
 with model:
     st.markdown('''### What changes a route
@@ -283,80 +434,94 @@ with report:
             st.download_button('Download '+filename,content,filename+'.csv','text/csv',key='download_'+filename)
             st.caption(STAMP)
 
-
-with rival_tab:
-    st.subheader('Live 3D match')
-    st.caption('The courier plans over the active city, applying its wind and rush rules on every turn.')
-    official = json.loads((ROOT / 'instance' / 'instance.json').read_text(encoding='utf-8-sig'))
-    with st.form('rival_settings'):
-        settings = st.columns(3)
-        method = settings[0].selectbox('Rival search', ['Alpha-Beta', 'Minimax'])
-        depth = settings[1].number_input('Search depth', 1, 6, official['adversary_search_depth'])
-        seed = settings[2].number_input('Game seed', 0, 2**32-1, 6716)
-        if st.form_submit_button('Simulate one game', type='primary'):
-            try:
-                with st.spinner('Playing the match…'):
-                    game = play_game(city, depth=depth, seed=seed, prune=method == 'Alpha-Beta',
-                                     turns=100, kind=official['adversary'],
-                                     slip_probability=official['slip_probability'])
-                st.session_state.rival_game = (payload, game)
-            except ValueError as error:
-                st.error(str(error))
-    saved_game = st.session_state.get('rival_game')
-    if saved_game and saved_game[0] == payload:
+with tab_game:
+    g1, g2, g3 = st.columns(3)
+    slip = g1.slider('Slip probability', 0.0, 0.5, slip_default, 0.02)
+    if 'game_seed_value' not in st.session_state:
+        st.session_state.game_seed_value = 14781596
+    if g2.button('New random seed', key='new_game_seed', width='stretch'):
+        st.session_state.game_seed_value = secrets.randbelow(1_000_000_001)
+    seed = g2.number_input('Game seed', 0, 10**9, key='game_seed_value')
+    g2.caption('The same seed and settings reproduce the same match.')
+    depth = g3.slider('Rival search depth', 2, 6, official['adversary_search_depth'])
+    method = g3.selectbox('Search method', ['Alpha-Beta', 'Minimax'])
+    game_signature = (payload, slip, seed, depth, method)
+    if st.button('Simulate one game', type='primary'):
+        try:
+            with st.spinner('Simulating decisions and preparing the live 3D replay…'):
+                game = play_game(city, seed=seed, slip_probability=slip, depth=depth,
+                                 prune=method == 'Alpha-Beta', turns=100, kind=official['adversary'])
+            st.session_state.restored_game = (game_signature, game)
+        except ValueError as error:
+            st.error(str(error))
+    saved_game = st.session_state.get('restored_game')
+    if saved_game and saved_game[0] == game_signature:
         game = saved_game[1]
         frames = game['frames']
-        metrics = st.columns(4)
-        for col, label, value in zip(metrics, ['Outcome', 'Nodes searched', 'Cutoffs', 'Slips'],
-                                     [game['outcome'], game['nodes'], game['cutoffs'], game['slips']]):
-            col.metric(label, value)
-        turn = st.slider('Match replay turn', 0, len(frames)-1, 0) if len(frames) > 1 else 0
-        current = frames[turn]
-        st.caption(f"Turn {turn} · {current['action']} · cost {current['cost']:g}")
-        scene(frames, turn, '3D', city, key='rival_map', rival=current['rival'])
-    else:
-        scene([], 0, '3D', city, key='rival_preview')
+        stats = dict(result={'Won': 'win', 'Intercepted': 'loss'}.get(game['outcome'], 'draw'),
+                     why=game['outcome'], turns=len(frames)-1, cost=round(frames[-1]['cost'], 2),
+                     slips=game['slips'])
+        st.subheader('Live 3D match')
+        st.caption('Follow both agents. Pause, replay, orbit, or change playback speed in the scene.')
+        if city.height == city.width:
+            courier, opponent = [], []
+            for i, frame in enumerate(frames):
+                for j, cell in enumerate(frame['cells']):
+                    courier.append(city.point(cell))
+                    opponent_frame = frames[i-1] if i and j < len(frame['cells'])-1 else frame
+                    opponent.append(city.point(opponent_frame['rival']))
+            show_delivery_scene(display_world(city), courier, height=760, opponent_route=opponent,
+                                game_result=stats, autoplay=True)
+        else:
+            turn = st.slider('Match replay turn', 0, len(frames)-1, 0) if len(frames) > 1 else 0
+            scene(frames, turn, '3D', city, key='rectangular_game', rival=frames[turn]['rival'])
+        with st.expander('Recorded game statistics'):
+            metrics = st.columns(3)
+            for col, label, value in zip(metrics, ('Turns', 'Travel cost', 'Slips'),
+                                         (stats['turns'], stats['cost'], stats['slips'])):
+                col.metric(label, value)
+            st.caption(f"{game['outcome']} · {game['nodes']:,} nodes · {game['cutoffs']:,} cutoffs")
+    elif saved_game:
+        st.info('Click **Simulate one game** to play with the new settings.')
 
-with dispatcher_tab:
+with tab_dispatcher:
     st.subheader('Ask the delivery dispatcher')
-    st.caption('Ask for selected stops, a search algorithm, or a starting phase. '
-               'Review the proposed arguments before running the current planner.')
-    key = os.getenv('OPENAI_API_KEY')
-    if not key:
-        try:
-            key = st.secrets.get('OPENAI_API_KEY')
-        except FileNotFoundError:
-            pass
-    if not key:
-        st.info('To enable OpenAI, configure OPENAI_API_KEY in Streamlit app secrets '
-                'or the server environment.')
-    with st.form('dispatcher_request'):
-        prompt = st.text_area('Delivery request', placeholder='Visit stops 1 and 3 with A*.',
-                              max_chars=1000)
-        if st.form_submit_button('Ask dispatcher', type='primary', disabled=not key):
-            st.session_state.pop('route_proposal', None)
-            st.session_state.pop('dispatcher_route', None)
+    st.caption('The configured language model can interpret a delivery request and call the route planner.')
+    prompt = st.text_area('Delivery request', 'Deliver stops 1 and 3 using A*.',
+                          key='llm_dispatch_request', max_chars=1000)
+    dispatch_signature = (payload, prompt.strip(), tuple(budget.items()))
+    if st.button('Ask dispatcher', type='primary', key='ask_llm_dispatcher'):
+        st.session_state.pop('restored_dispatch', None)
+        key = os.getenv('OPENAI_API_KEY')
+        if not key:
             try:
-                with st.spinner('Preparing a route request…'):
+                key = st.secrets.get('OPENAI_API_KEY')
+            except FileNotFoundError:
+                pass
+        if not key:
+            st.warning('Set OPENAI_API_KEY in Streamlit app secrets or the server environment.')
+        else:
+            try:
+                with st.spinner('Asking the dispatcher to plan the delivery…'):
                     proposal = propose_route(prompt, city, key)
-                if proposal is None:
-                    st.info('No route was proposed. Specify stop IDs, an algorithm, or a phase.')
-                else:
-                    st.session_state.route_proposal = (payload, proposal)
+                    if proposal:
+                        route_city, result = run_proposal(city, proposal, budget)
+                        st.session_state.restored_dispatch = (dispatch_signature, proposal, route_city, result)
+                if not proposal:
+                    st.info('No route was proposed. Specify valid stop IDs, an algorithm, or a phase.')
             except (ValueError, RuntimeError) as error:
                 st.error(str(error))
-    saved_proposal = st.session_state.get('route_proposal')
-    if saved_proposal and saved_proposal[0] == payload:
-        proposal = saved_proposal[1]
-        st.json(proposal)
-        if st.button('Run proposed route'):
-            selected_city, result = run_proposal(city, proposal, budget)
-            st.session_state.dispatcher_route = (signature, selected_city, result)
-        dispatched = st.session_state.get('dispatcher_route')
-        if dispatched and dispatched[0] == signature:
-            _, selected_city, result = dispatched
-            st.write('Status', result['status'])
-            if result['cost'] is not None:
-                st.metric('Route cost', result['cost'])
-                route = replay(selected_city, result)
-                scene(route, 0, '3D', selected_city, key='dispatcher_map')
+    dispatched = st.session_state.get('restored_dispatch')
+    if dispatched and dispatched[0] == dispatch_signature:
+        _, proposal, route_city, result = dispatched
+        if result['cost'] is not None:
+            st.success(f"Route planned: {result['steps']} moves, cost {result['cost']:g}.")
+            trace = replay(route_city, result)
+            st.subheader('3D delivery route')
+            delivery_scene(route_city, trace, key='rectangular_dispatch', autoplay=True)
+            with st.expander('View planned action sequence'):
+                st.code('  →  '.join(record['action'] for record in trace[1:]), language=None)
+        else:
+            st.warning(f"Search ended with status: {result['status']}.")
+        with st.expander('Dispatcher tool trace'):
+            st.json(proposal)

@@ -291,6 +291,7 @@ def build_artifacts():
     package = ROOT/'output'/'oel_submission.zip'
     sources = [ROOT/name for name in ('engine.py', 'app.py', 'rival.py', 'oel_dispatcher.py',
                'run_all.py', 'reporting.py', 'ui/app.py', '.streamlit/config.toml',
+               'ui/three_scene.py', 'ui/route_graph.py', 'ui/action_graph.py',
                'report_template.tex', 'oel_instance.py', 'requirements.txt', 'README.md', 'AGENTS.md', '.gitignore')]
     for directory in ('instance', 'docs', 'tests', 'results', 'report'):
         sources.extend(path for path in (ROOT/directory).rglob('*')
