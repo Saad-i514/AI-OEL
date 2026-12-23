@@ -5,5 +5,6 @@ tmp/
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 semester_project/
 *.log

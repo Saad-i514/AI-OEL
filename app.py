@@ -2,19 +2,33 @@
 from dataclasses import asdict
 import csv
 from io import StringIO
+import os
 import json
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 from engine import ALGORITHMS, HEURISTICS, ROOT, STAMP, TERRAINS, City, load_official, replay, search
 
-st.set_page_config(page_title='Parcel City | Official OEL', page_icon='📦', layout='wide')
-st.markdown('''<style>
-.block-container {padding-top:2.4rem;max-width:1450px}
-.masthead {padding:1.7rem 2rem;border-radius:20px;background:#34243e;color:#fff6e8}
-.masthead h1 {color:#fff6e8;font-size:3rem}.masthead p {color:#f4c9a7;margin-bottom:0}
-</style><div class="masthead"><p>CS-370 ARTIFICIAL INTELLIGENCE</p>
-<h1>Parcel City</h1><p>Your assigned city, changing winds, and rush-hour route planning.</p></div>''', unsafe_allow_html=True)
+from rival import play_game
+from oel_dispatcher import propose_route, run_proposal
+
+st.set_page_config(page_title='Autonomous Delivery Agent', page_icon='📦', layout='wide')
+st.markdown("""
+<style>
+.stApp {background:#f3f6f4;color:#172b29}
+.block-container {padding-top:2.1rem;max-width:1500px}
+[data-testid="stTabs"] [role="tablist"] {gap:8px;flex-wrap:wrap}
+[data-testid="stTabs"] [role="tab"] {
+    background:#e4ebe7;color:#304a44;border:1px solid #cedbd5;
+    border-radius:9px;padding:8px 14px;font-weight:700
+}
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] {
+    background:#14786f;color:white;border-color:#14786f
+}
+[data-testid="stTabs"] [role="tab"] * {color:inherit}
+</style>
+""", unsafe_allow_html=True)
+st.title('Autonomous Delivery Agent')
 st.caption(STAMP)
 
 @st.cache_resource(show_spinner=False)
@@ -51,14 +65,18 @@ def import_document():
 if 'document' not in st.session_state:
     set_document(load_official().to_dict())
 
-with st.sidebar:
-    st.header('City controls')
+planner_tab, rival_tab, dispatcher_tab = st.tabs([
+    'Route planner', 'Play against the rival', 'LLM dispatcher',
+])
+
+with planner_tab.container():
+    st.caption('Edit the city or choose search settings, then plan and replay a route.')
     st.file_uploader('Import city JSON', type='json', key='lesson')
     st.button('Load city', on_click=import_document, disabled=st.session_state.get('lesson') is None)
     st.button('Restore official city', on_click=lambda: set_document(load_official().to_dict()))
     if st.session_state.get('import_error'):
         st.error(st.session_state.import_error)
-    with st.expander('Terrain and assigned twists', expanded=True):
+    with st.expander('Terrain and assigned twists'):
         for name in TERRAINS:
             st.number_input(name.title()+' entry cost', min_value=.1, max_value=100.0,
                             step=.1, key='cost_'+name)
@@ -75,7 +93,7 @@ with st.sidebar:
         st.text_area('Terrain grid', key='grid_editor', height=180)
         st.text_area('Wind vectors by phase', key='wind_editor', height=90)
         st.text_input('Rush phases', key='rush_editor')
-    with st.expander('Search controls', expanded=True):
+    with st.expander('Search controls'):
         algorithm = st.selectbox('Algorithm', ALGORITHMS, index=5, key='algorithm')
         heuristic = st.selectbox('Heuristic', HEURISTICS, key='heuristic')
         depth = st.number_input('Depth limit (DLS and IDS)', 0, 1000, 160, key='depth')
@@ -102,34 +120,31 @@ except (ValueError, TypeError, KeyError, IndexError) as error:
     st.error(f'Check city settings: {error}')
     st.stop()
 
-st.sidebar.download_button('Download city JSON', json.dumps(city.to_dict(), indent=2),
-                            'parcel-city.json', 'application/json', width='stretch')
+
 budget = dict(depth_limit=depth, max_expansions=limit, memory_mb=memory, time_limit=seconds)
 signature = json.dumps([payload, algorithm, heuristic, budget], sort_keys=True)
-st.caption(f'Based on official instance {city.instance_id} · {city.height} × {city.width} · '
-           f'{len(city.stops)} delivery stops · {city.rules.period} phases')
-view, model, compare, report = st.tabs(['Route explorer', 'Model and rules', 'Compare searches', 'Report and experiments'])
 
 
-def scene(records, frame, mode):
-    state = records[frame]['state'] if records else city.initial
-    current = city.point(state[0])
-    physical = [city.point(cell) for item in records for cell in item['cells']]
+
+def scene(records, frame, mode, map_city, *, key, rival=None):
+    state = records[frame]['state'] if records else map_city.initial
+    current = map_city.point(state[0])
+    physical = [map_city.point(cell) for item in (records[:frame+1] if rival is not None else records) for cell in item['cells']]
     fig = go.Figure()
     if mode == '3D':
         palette = {-1:'#65536f', 0:'#c9d5b8', 1:'#8ba27b', 2:'#c39b7c', 3:'#8daebb'}
-        rr, cc = np.indices(city.grid.shape)
-        fig.add_scatter3d(x=cc.ravel(), y=rr.ravel(), z=np.where(city.grid.ravel()<0,.65,0),
+        rr, cc = np.indices(map_city.grid.shape)
+        fig.add_scatter3d(x=cc.ravel(), y=rr.ravel(), z=np.where(map_city.grid.ravel()<0,.65,0),
             mode='markers', name='Terrain', marker=dict(symbol='square', size=4,
-            color=[palette[int(v)] for v in city.grid.ravel()]),
-            text=[f'Base entry cost: {v:g}' for v in city.cost_map.ravel()],
+            color=[palette[int(v)] for v in map_city.grid.ravel()]),
+            text=[f'Base entry cost: {v:g}' for v in map_city.cost_map.ravel()],
             hovertemplate='Column %{x}, row %{y}<br>%{text}<extra></extra>')
         if physical:
             fig.add_scatter3d(x=[p[1] for p in physical], y=[p[0] for p in physical],
                 z=[.12]*len(physical), mode='lines', name='Route including drift', line=dict(color='#a43859',width=5))
-        fig.add_scatter3d(x=[p[1] for p in city.stops], y=[p[0] for p in city.stops],
-            z=[.24]*len(city.stops), mode='markers+text', name='Stops',
-            text=[str(i+1)+(' ✓' if state[1]&(1<<i) else '') for i in range(len(city.stops))],
+        fig.add_scatter3d(x=[p[1] for p in map_city.stops], y=[p[0] for p in map_city.stops],
+            z=[.24]*len(map_city.stops), mode='markers+text', name='Stops',
+            text=[str(i+1)+(' ✓' if state[1]&(1<<i) else '') for i in range(len(map_city.stops))],
             marker=dict(color='#ba5067',size=6))
         fig.add_scatter3d(x=[current[1]], y=[current[0]], z=[.35], mode='markers', name='Courier',
             marker=dict(color='#216b52',size=8,symbol='diamond'))
@@ -137,28 +152,44 @@ def scene(records, frame, mode):
             zaxis=dict(visible=False), aspectmode='manual', aspectratio=dict(x=1,y=1,z=.2),
             camera=dict(eye=dict(x=1.3,y=-1.5,z=1.5))))
     else:
-        cost = city.cost_map.copy()
-        if city.rules.rush and state[2] in city.rules.rush_phases:
-            cost *= city.rules.rush_multiplier
+        cost = map_city.cost_map.copy()
+        if map_city.rules.rush and state[2] in map_city.rules.rush_phases:
+            cost *= map_city.rules.rush_multiplier
         cost[~np.isfinite(cost)] = np.nan
         fig.add_heatmap(z=cost, colorscale='YlGnBu', colorbar=dict(title='Entry cost'), name='Terrain')
         if physical:
             fig.add_scatter(x=[p[1] for p in physical],y=[p[0] for p in physical],mode='lines',
                             name='Route including drift',line=dict(color='#b23559',width=3))
-        fig.add_scatter(x=[p[1] for p in city.stops],y=[p[0] for p in city.stops],mode='markers+text',
-            text=[str(i+1) for i in range(len(city.stops))],textposition='top center',name='Stops',
+        fig.add_scatter(x=[p[1] for p in map_city.stops],y=[p[0] for p in map_city.stops],mode='markers+text',
+            text=[str(i+1) for i in range(len(map_city.stops))],textposition='top center',name='Stops',
             marker=dict(color='#c83355',size=10))
         fig.add_scatter(x=[current[1]],y=[current[0]],mode='markers',name='Courier',
                        marker=dict(color='#244b3b',size=12,symbol='diamond'))
         fig.update_yaxes(autorange='reversed',scaleanchor='x')
         fig.update_xaxes(title='Column')
         fig.update_yaxes(title='Row')
+    if rival is not None:
+        row, col = map_city.point(rival)
+        marker = dict(color='#b33e45', size=10, symbol='x')
+        if mode == '3D':
+            fig.add_scatter3d(x=[col], y=[row], z=[.35], mode='markers', name='Rival', marker=marker)
+        else:
+            fig.add_scatter(x=[col], y=[row], mode='markers', name='Rival', marker=marker)
     fig.add_annotation(text=STAMP.replace(' | ', '<br>'),xref='paper',yref='paper',x=.5,y=-.12,
                        showarrow=False,font=dict(size=10),align='center')
-    fig.update_layout(height=650,margin=dict(l=15,r=15,t=30,b=100),paper_bgcolor='#fff9f1',
+    fig.update_layout(height=650,margin=dict(l=15,r=15,t=30,b=100),paper_bgcolor='#f3f6f4',
                       legend=dict(orientation='h'),uirevision='official-city')
-    st.plotly_chart(fig,width='stretch')
+    st.plotly_chart(fig, width='stretch', key=key)
 
+
+with planner_tab:
+    st.caption(f'Instance {city.instance_id} · {city.height} × {city.width} · '
+               f'{len(city.stops)} stops · {city.rules.period} phases')
+    st.download_button('Download city JSON', json.dumps(city.to_dict(), indent=2),
+                       'parcel-city.json', 'application/json')
+    view, model, compare, report = st.tabs([
+        'Route explorer', 'Model and rules', 'Compare searches', 'Report and experiments',
+    ])
 
 with view:
     st.subheader('Plan all deliveries')
@@ -195,7 +226,7 @@ with view:
         else:
             st.warning('No complete route was returned within the selected bounds. Increase a budget or choose another search.')
     mode = st.radio('Map view',['3D','2D'],horizontal=True)
-    scene(records,frame,mode)
+    scene(records, frame, mode, city, key="planner_map")
 
 with model:
     st.markdown('''### What changes a route
@@ -251,3 +282,81 @@ with report:
             st.dataframe(list(csv.DictReader(StringIO(content))),hide_index=True)
             st.download_button('Download '+filename,content,filename+'.csv','text/csv',key='download_'+filename)
             st.caption(STAMP)
+
+
+with rival_tab:
+    st.subheader('Live 3D match')
+    st.caption('The courier plans over the active city, applying its wind and rush rules on every turn.')
+    official = json.loads((ROOT / 'instance' / 'instance.json').read_text(encoding='utf-8-sig'))
+    with st.form('rival_settings'):
+        settings = st.columns(3)
+        method = settings[0].selectbox('Rival search', ['Alpha-Beta', 'Minimax'])
+        depth = settings[1].number_input('Search depth', 1, 6, official['adversary_search_depth'])
+        seed = settings[2].number_input('Game seed', 0, 2**32-1, 6716)
+        if st.form_submit_button('Simulate one game', type='primary'):
+            try:
+                with st.spinner('Playing the match…'):
+                    game = play_game(city, depth=depth, seed=seed, prune=method == 'Alpha-Beta',
+                                     turns=100, kind=official['adversary'],
+                                     slip_probability=official['slip_probability'])
+                st.session_state.rival_game = (payload, game)
+            except ValueError as error:
+                st.error(str(error))
+    saved_game = st.session_state.get('rival_game')
+    if saved_game and saved_game[0] == payload:
+        game = saved_game[1]
+        frames = game['frames']
+        metrics = st.columns(4)
+        for col, label, value in zip(metrics, ['Outcome', 'Nodes searched', 'Cutoffs', 'Slips'],
+                                     [game['outcome'], game['nodes'], game['cutoffs'], game['slips']]):
+            col.metric(label, value)
+        turn = st.slider('Match replay turn', 0, len(frames)-1, 0) if len(frames) > 1 else 0
+        current = frames[turn]
+        st.caption(f"Turn {turn} · {current['action']} · cost {current['cost']:g}")
+        scene(frames, turn, '3D', city, key='rival_map', rival=current['rival'])
+    else:
+        scene([], 0, '3D', city, key='rival_preview')
+
+with dispatcher_tab:
+    st.subheader('Ask the delivery dispatcher')
+    st.caption('Ask for selected stops, a search algorithm, or a starting phase. '
+               'Review the proposed arguments before running the current planner.')
+    key = os.getenv('OPENAI_API_KEY')
+    if not key:
+        try:
+            key = st.secrets.get('OPENAI_API_KEY')
+        except FileNotFoundError:
+            pass
+    if not key:
+        st.info('To enable OpenAI, configure OPENAI_API_KEY in Streamlit app secrets '
+                'or the server environment.')
+    with st.form('dispatcher_request'):
+        prompt = st.text_area('Delivery request', placeholder='Visit stops 1 and 3 with A*.',
+                              max_chars=1000)
+        if st.form_submit_button('Ask dispatcher', type='primary', disabled=not key):
+            st.session_state.pop('route_proposal', None)
+            st.session_state.pop('dispatcher_route', None)
+            try:
+                with st.spinner('Preparing a route request…'):
+                    proposal = propose_route(prompt, city, key)
+                if proposal is None:
+                    st.info('No route was proposed. Specify stop IDs, an algorithm, or a phase.')
+                else:
+                    st.session_state.route_proposal = (payload, proposal)
+            except (ValueError, RuntimeError) as error:
+                st.error(str(error))
+    saved_proposal = st.session_state.get('route_proposal')
+    if saved_proposal and saved_proposal[0] == payload:
+        proposal = saved_proposal[1]
+        st.json(proposal)
+        if st.button('Run proposed route'):
+            selected_city, result = run_proposal(city, proposal, budget)
+            st.session_state.dispatcher_route = (signature, selected_city, result)
+        dispatched = st.session_state.get('dispatcher_route')
+        if dispatched and dispatched[0] == signature:
+            _, selected_city, result = dispatched
+            st.write('Status', result['status'])
+            if result['cost'] is not None:
+                st.metric('Route cost', result['cost'])
+                route = replay(selected_city, result)
+                scene(route, 0, '3D', selected_city, key='dispatcher_map')

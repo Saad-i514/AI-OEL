@@ -24,12 +24,13 @@ Open [http://localhost:8501](http://localhost:8501). On macOS/Linux, use `cd AI-
 
 | Dashboard tab | What to do there |
 | --- | --- |
-| Route explorer | Select a search and heuristic, run the planner, and replay or export the route. |
-| Model and rules | Inspect the search state and the effects of the wind, rush schedule, and optional permit. |
-| Compare searches | Run searches on the same city and compare status, cost, expansions, time, and traced memory. |
-| Report and experiments | Download the IEEE PDF and recorded experiment data. |
+| Route planner | Plan, replay, or export a route. The Model and rules, Compare searches, and Report and experiments panels remain inside this tab. |
+| Play against the rival | Run a seeded Minimax or Alpha-Beta match on the active city and replay the courier and rival in 3D. |
+| LLM dispatcher | Ask for a route, review the proposed search arguments, and run the current OEL planner. |
 
-Use the sidebar to edit terrain prices, the depot and stops, or the wind and rush settings. Reset to the official city before comparing your results with the published baseline. The city JSON export records the rules and layout for an edited run.
+Use the Route planner controls to edit terrain prices, the depot and stops, or the wind and rush settings. Reset to the official city before comparing your results with the published baseline. The city JSON export records the rules and layout for an edited run.
+
+To enable the dispatcher, set `OPENAI_API_KEY` in the server environment or as a top-level Streamlit secret. `OPENAI_MODEL` overrides the default model, `gpt-6.1-terra`. Try “Visit stops 1 and 3 using A*.” The dispatcher supports stop selection, departure phase, and search settings. Its search finds the visit order within the selected stop set. Keep keys in server configuration. [Streamlit secrets documentation](https://docs.streamlit.io/develop/concepts/connections/secrets-management)
 
 ## Official instance and search model
 

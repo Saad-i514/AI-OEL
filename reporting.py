@@ -289,7 +289,8 @@ def build_artifacts():
         if '508313' not in page.extract_text():
             raise AssertionError('A report page lost its team identification footer.')
     package = ROOT/'output'/'oel_submission.zip'
-    sources = [ROOT/name for name in ('engine.py', 'app.py', 'run_all.py', 'reporting.py',
+    sources = [ROOT/name for name in ('engine.py', 'app.py', 'rival.py', 'oel_dispatcher.py',
+               'run_all.py', 'reporting.py', 'ui/app.py', '.streamlit/config.toml',
                'report_template.tex', 'oel_instance.py', 'requirements.txt', 'README.md', 'AGENTS.md', '.gitignore')]
     for directory in ('instance', 'docs', 'tests', 'results', 'report'):
         sources.extend(path for path in (ROOT/directory).rglob('*')
