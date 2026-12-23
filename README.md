@@ -1,82 +1,99 @@
-# CS-370 Autonomous Delivery Agent
+# AI Open-Ended Lab · Autonomous Delivery Agent
 
-Muhammad Saad bin Mazhar (508313) | Tooba Akram (534701) | Abeeha Noor (534659)
+CS-370 Artificial Intelligence · Official instance **6716c2c3**
 
-The application uses official instance **6716c2c3**, a 38 by 38 city with four stops, and implements its assigned **wind drift** and **rush-hour time-varying costs**. The original demo is preserved under `archive/demo/`.
+**Team** — Muhammad Saad bin Mazhar (508313), Tooba Akram (534701), Abeeha Noor (534659).
 
-## Install and run
+Find a route from the depot through four delivery stops on a weighted city grid. Every action advances the clock, so leaving during rush hour or crossing a stop during wind drift can change the cheapest route. The Streamlit app lets you edit the scenario, compare six search algorithms, and replay the resulting route in 2D or 3D.
 
-Python 3.12 and the pinned packages in `requirements.txt` are used for the recorded results.
+[Six-page IEEE report](output/pdf/oel_report.pdf) · [Submission ZIP](output/oel_submission.zip) · [Experiment tables](results/tables.md) · [Semester project](https://github.com/Saad-i514/Smart-City-Delivery-Control-Tower)
 
-```powershell
+## Run locally
+
+Requires **Python 3.12**. Run these commands from a clone of this repository.
+
+~~~powershell
+git clone https://github.com/Saad-i514/AI-OEL.git
+Set-Location AI-OEL
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run app.py
-```
+~~~
 
-The official generator is included unchanged as `oel_instance.py`. ID order does not matter. To regenerate only its grid using the instructor's CLI:
+Open [http://localhost:8501](http://localhost:8501). On macOS/Linux, use `cd AI-OEL` and substitute `./.venv/bin/python` for the Windows executable. For Streamlit Community Cloud, select the `main` branch, `app.py` as the entry point, and Python 3.12. Existing deployments can also use `ui/app.py`.
 
-```powershell
+| Dashboard tab | What to do there |
+| --- | --- |
+| Route explorer | Select a search and heuristic, run the planner, and replay or export the route. |
+| Model and rules | Inspect the search state and the effects of the wind, rush schedule, and optional permit. |
+| Compare searches | Run searches on the same city and compare status, cost, expansions, time, and traced memory. |
+| Report and experiments | Download the IEEE PDF and recorded experiment data. |
+
+Use the sidebar to edit terrain prices, the depot and stops, or the wind and rush settings. Reset to the official city before comparing your results with the published baseline. The city JSON export records the rules and layout for an edited run.
+
+## Official instance and search model
+
+| Setting | Assigned or configured value |
+| --- | --- |
+| Grid | 38 × 38, with blocked cells and four terrain types |
+| Depot | Row 11, column 6 |
+| Stops | (12, 26), (20, 15), (26, 20), (16, 0) |
+| Terrain entry costs | Road 1, grass 3, mud 7, ford 8 |
+| Wind by phase | East, calm, north, calm, west, calm |
+| Rush hour | Movement costs double in departure phases 2 and 3 |
+
+Coordinates are zero-based `(row, column)`. A search state stores the current cell, a delivered-stop bit mask, the current phase, and the remaining express permit. An action advances one phase modulo six. A legal cardinal move is followed by a forced wind step when the destination allows it. Both entered cells are charged and can complete deliveries. A wall or boundary cancels the drift step. Waiting costs the cheapest terrain entry and remains sheltered. The goal is complete when all four stop bits are set after the action.
+
+The express permit is a **proposed third twist** that waives one action’s rush surcharge while retaining its base costs. It is disabled in the official comparison and default app. Instructor approval and uniqueness are pending. The generated chaser, 0.12 slip probability, and depth 6 are used in the separate semester project. [Model and proof](docs/MODELLING.md) · [Third-twist proposal](docs/THIRD_TWIST_PROPOSAL.md)
+
+The six searches are implemented in `engine.py`. BFS and IDS prioritize shallow solutions, UCS orders by cost so far, DLS applies a depth bound, Greedy selects by the heuristic, and A* combines cost so far with the estimate to the goal. The main heuristic, **RTT**, combines a relaxed terrain distance to the first remaining stop with a minimum spanning tree over the remaining stops. The experiment also compares nearest, farthest, NoTree, and weighted RTT. [Search engine](engine.py)
+
+## Recorded results
+
+| Search | Status on the official map | Route cost | Expansions |
+| --- | --- | ---: | ---: |
+| BFS | Solved | 433 | 51,558 |
+| UCS | Solved | 223 | 64,141 |
+| DLS | Expansion limit | — | 100,000 |
+| IDS | Expansion limit | — | 100,000 |
+| Greedy | Solved | 463 | 136 |
+| A* with RTT | Solved | 223 | 3,165 |
+
+A* matched the minimum cost found by UCS while expanding about **95% fewer states**. BFS took fewer actions than A* but paid more in terrain and rush costs. Weighted RTT expanded 207 states in the documented example and found a route costing 287, an increase of 64 over the optimum. [Algorithm measurements](results/algorithms.csv) · [Weighted example](results/inadmissible_example.json)
+
+The benchmark covers the official map plus **20 CMS-seeded perturbations** on its obstacle topology. The primary comparison uses a 100,000-expansion cap, 15-second time cap, and 64 MiB traced allocation cap, with depth 160 for DLS and IDS. Cost averages include successful attempts and report their sample counts. Resource averages include bounded attempts. Traced peak allocations cover search and exclude shared model preparation. Timings include tracing overhead and can vary by machine. [Run manifest](results/manifest.json) · [Algorithm summary](results/algorithm_summary.csv) · [Heuristic summary](results/heuristic_summary.csv)
+
+## Reproduce and verify
+
+Install Tectonic on PATH to compile the IEEEtran report. The first report build may download TeX resources into `tmp/tectonic-cache/`. A full benchmark takes several minutes. [Tectonic](https://tectonic-typesetting.github.io/)
+
+~~~powershell
+# Run experiments and regenerate report, figures and submission ZIP.
+.\.venv\Scripts\python.exe run_all.py
+
+# Rebuild artifacts from the saved measurements.
+.\.venv\Scripts\python.exe run_all.py --artifacts-only
+
+# Test the model, searches and artifacts.
+.\.venv\Scripts\python.exe -m pytest -q
+~~~
+
+To regenerate the official grid directly with the supplied generator, run the following inside the repository. CMS ID order does not affect the generated instance.
+
+~~~powershell
 Push-Location instance
 ..\.venv\Scripts\python.exe ..\oel_instance.py 508313 534701 534659
 Pop-Location
-```
+~~~
 
-For Streamlit Community Cloud, select this repository's `main` branch and either `app.py` or the backward-compatible `ui/app.py` entry point. Use Python 3.12 in Advanced settings. The separate semester project is maintained in [Smart-City-Delivery-Control-Tower](https://github.com/Saad-i514/Smart-City-Delivery-Control-Tower).
+| Path | Contents |
+| --- | --- |
+| [app.py](app.py) / [engine.py](engine.py) | Streamlit dashboard and handwritten search engine |
+| [instance/](instance/) | Official metadata and grid, plus the team’s explicit twist rules |
+| [run_all.py](run_all.py) / [reporting.py](reporting.py) | Experiment runner and publication artifact builder |
+| [results/](results/) | Per-run measurements, map snapshots, ablations, consistency checks, and figures |
+| [report/](report/) / [output/](output/) | Editable IEEEtran source, compiled report, and submission ZIP |
+| [tests/](tests/) | Functional tests and independent small-graph optimality checks |
+| [archive/demo/](archive/demo/) | Earlier simulator preserved for provenance |
 
-## Reproduce the submission
-
-Install [Tectonic](https://tectonic-typesetting.github.io/) and make `tectonic` available on PATH for IEEEtran PDF compilation. Its first build requires internet access to download the LaTeX bundle; later builds reuse `tmp/tectonic-cache/`. No TeX shell escape is used. Then run:
-
-```powershell
-.\.venv\Scripts\python.exe run_all.py
-```
-
-This one command regenerates the official grid and metadata, runs all six algorithms on the official city plus **20 CMS-seeded scenarios**, compares five heuristics, checks consistency, measures memory budgets, performs ablations, and rebuilds all report tables, figures, LaTeX source, and the IEEE PDF. The full traced benchmark can take several minutes. Progress is printed after each run. Timing and wall-clock-capped outcomes can vary with machine load.
-
-```powershell
-.\.venv\Scripts\python.exe run_all.py --artifacts-only
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-The first command above redraws the report from existing measurements without rerunning experiments. The second runs functional and independent small-graph optimality checks.
-
-## Files and outputs
-
-- `engine.py`: validated official model; from-scratch BFS, UCS, DLS, IDS, Greedy, and A*; allocation budgets; route replay; terrain-relaxed heuristic.
-- `instance/instance.json`, `instance/grid_6716c2c3.npy`: original generated metadata and complete terrain grid. Coordinates are zero-based **row, column**.
-- `instance/rules.json`: documented, editable twist mechanics. Assigned twist names come from the generator; detailed mechanics are group modelling choices.
-- `app.py`: official map, editable costs/stops/schedules, route playback, comparisons, identified exports, and report download.
-- `run_all.py`: all experiment inputs and measurements; `reporting.py`: figures, tables, and report compilation.
-- `results/algorithms.csv`: every algorithm on every scenario, including explicit failure statuses.
-- `results/heuristics.csv`: RTT, nearest, farthest, NoTree ablation, and weighted RTT.
-- `results/*_summary.csv`: means, sample counts, and 95% Student t intervals.
-- `results/scenarios/`: complete seeded scenario definitions; `results/manifest.json`: budgets, environment, versions, and source hashes.
-- `results/memory_limits.csv`: IDS versus A* under actual traced-allocation limits.
-- `results/consistency.csv`: exhaustive official-state consistency checks.
-- `results/inadmissible_example.json`: measured worse-cost example with repeated timings.
-- `results/figures/`: every report figure with all members' names and CMS IDs embedded.
-- `output/oel_submission.zip`: complete submission package without virtual environments or caches.
-- `output/pdf/oel_report.pdf`: 4-6 page IEEE-format report; `report/oel_report.tex`: editable IEEEtran source.
-- `docs/MODELLING.md`: full modelling assumptions and proof; `docs/THIRD_TWIST_PROPOSAL.md`: approval-ready proposal; `docs/REQUIREMENTS.md`: completion mapping.
-
-## Rules that actually change the search
-
-State is `(cell, delivered_mask, phase, express_permits_remaining)`. Every action advances one phase modulo six. Wind by phase is east, calm, north, calm, west, calm. After a voluntary cardinal move, a legal wind step is forced. Both entered cells are charged and can deliver parcels. Obstacles/boundaries cancel the drift. Waiting is sheltered and costs the cheapest entry cost. At departure phases 2 and 3, movement entry costs are doubled. Waiting is not surcharged.
-
-The **proposed third twist** is one express permit that can waive one movement action's rush surcharge, while paying its base terrain costs. It is implemented, has a real state resource, and is separately evaluated. It is **disabled in the primary benchmark and default app settings** because instructor approval and uniqueness cannot be claimed from the supplied files. See the proposal for the one-paragraph submission. If approved, enable `express` in the app or rules JSON and rerun.
-
-The generator's chaser, 0.12 slip probability, and adversary depth 6 are retained in official metadata for the semester project. The OEL comparison is deterministic; it does not silently interpret slip probability as an unspecified wind law.
-
-## Reading results honestly
-
-Main algorithms share a 100,000 expansion cap, 15 second cap, 64 MiB traced search allocation cap, and depth bound 160 for DLS/IDS. Failure rows have no solution cost. Cost intervals use successful runs only, with their sample counts; expansion/time/memory intervals include all bounded attempts. Random scenarios perturb terrain and depot/stops on the official obstacle topology, so inference is limited to that scenario generator.
-
-`peak_bytes` is measured with `tracemalloc`, not estimated from frontier size. It covers allocations during search and includes tracing overhead in runtime. Shared model construction and heuristic preparation precede search; heuristic preparation has a separate table. It is not whole-process RSS. Memory limits are checked during search, with at most one expansion of overshoot. The frontier count is retained only as a separate diagnostic.
-
-RTT combines relaxed terrain distance to the first remaining delivery with an MST over remaining deliveries, using the cheaper of the two directed relaxed distances for each undirected tree edge. Our implementation builds these distances and the MST itself; it uses no search solver libraries. All physical entries pay their base costs, including drift and permit use, so the relaxation stays valid. Baselines use Manhattan distance scaled by the cheapest terrain entry. See `docs/MODELLING.md` for the proof.
-
-## Viva preparation
-
-Every member should explain the transition model, mask and phase representation, all six search orders, why BFS/IDS do not minimize weighted cost, the RTT relaxation proof, confidence intervals, censored failures, memory scope, and their own code contributions. Change a stop, a terrain price, the rush multiplier, or a wind phase in the sidebar and replan with A*. The map and rule changes are real model changes, and a JSON export preserves the edited lesson. Instructor approval and individual viva performance remain external requirements.
-
+For the viva, start with the official A* route. Change one wind phase or terrain price, replan, and explain how the transition or cost changed. The requirements checklist maps each assignment item to evidence. [Requirements](docs/REQUIREMENTS.md) · [Verification](docs/VERIFICATION.md) · [Viva guide](docs/VIVA_GUIDE.md)
